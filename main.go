@@ -3,9 +3,15 @@ package main
 import "fmt"
 
 func main() {
-	const UsdToEur = 0.93
-	const UsdToRub = 82.97
-	const EurToRub = UsdToRub / UsdToEur
+	fmt.Println("__Конвертер валюты__")
+	getSend()
+}
 
-	fmt.Println(EurToRub)
+func getSend() {
+	var sum float64
+	fmt.Println("Введите сумму:")
+	fmt.Scan(&sum)
+}
+
+func converter(sum, currMain, currTarget float64) {
 }
