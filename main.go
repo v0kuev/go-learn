@@ -26,42 +26,38 @@ func main() {
 	}
 }
 
-func getData() (string, string, float64, error) {
-	var sourceCurrency, targetCurrency string
-	var sum float64
+func readCurrency(allowed ...string) string {
+	var input string
+	for {
+		fmt.Print("Введите валюту (", allowed, "): ")
+		fmt.Scan(&input)
 
-	fmt.Printf("Введите исходную валюту: (%s, %s, %s)\n", rub, usd, eur)
-	fmt.Scan(&sourceCurrency)
+		for _, item := range allowed {
+			if input == item {
+				return input // нашли совпадение — возвращаем и выходим
+			}
+		}
+
+		fmt.Println("Неверная валюта, попробуйте ещё раз.")
+	}
+}
+
+func getData() (string, string, float64, error) {
+	fmt.Println("Исходная валюта:")
+	sourceCurrency := readCurrency(rub, usd, eur)
+
+	fmt.Println("Целевая валюта:")
+	var targetCurrency string
 	switch sourceCurrency {
 	case rub:
-		fmt.Printf("Введите целевую валюту: (%s, %s)\n", usd, eur)
-		fmt.Scan(&targetCurrency)
-		switch targetCurrency {
-		case usd, eur:
-		default:
-			return "", "", 0, errors.New("CURRENCY_NOT_CORRECT")
-		}
+		targetCurrency = readCurrency(usd, eur)
 	case usd:
-		fmt.Printf("Введите целевую валюту: (%s, %s)\n", rub, eur)
-		fmt.Scan(&targetCurrency)
-		switch targetCurrency {
-		case rub, eur:
-		default:
-			return "", "", 0, errors.New("CURRENCY_NOT_CORRECT")
-		}
-
+		targetCurrency = readCurrency(rub, eur)
 	case eur:
-		fmt.Printf("Введите целевую валюту: (%s, %s)\n", rub, usd)
-		fmt.Scan(&targetCurrency)
-		switch targetCurrency {
-		case usd, rub:
-		default:
-			return "", "", 0, errors.New("CURRENCY_NOT_CORRECT")
-		}
-	default:
-		return "", "", 0, errors.New("CURRENCY_NOT_CORRECT")
+		targetCurrency = readCurrency(rub, usd)
 	}
 
+	var sum float64
 	fmt.Println("Введите сумму:")
 	fmt.Scan(&sum)
 	if sum <= 0 {
