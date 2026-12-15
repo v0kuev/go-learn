@@ -43,6 +43,7 @@ func getData() (string, string, float64, error) {
 		}
 	case usd:
 		fmt.Printf("Введите целевую валюту: (%s, %s)\n", rub, eur)
+		fmt.Scan(&targetCurrency)
 		switch targetCurrency {
 		case rub, eur:
 		default:
@@ -51,6 +52,7 @@ func getData() (string, string, float64, error) {
 
 	case eur:
 		fmt.Printf("Введите целевую валюту: (%s, %s)\n", rub, usd)
+		fmt.Scan(&targetCurrency)
 		switch targetCurrency {
 		case usd, rub:
 		default:
