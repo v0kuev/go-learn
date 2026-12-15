@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 )
 
@@ -34,11 +33,29 @@ func readCurrency(allowed ...string) string {
 
 		for _, item := range allowed {
 			if input == item {
-				return input // нашли совпадение — возвращаем и выходим
+				return input
 			}
 		}
 
 		fmt.Println("Неверная валюта, попробуйте ещё раз.")
+	}
+}
+
+func readSum() float64 {
+	var sum float64
+	for {
+		fmt.Println("Введите сумму:")
+		_, err := fmt.Scan(&sum)
+
+		if err == nil && sum > 0 {
+			return sum
+		}
+		if err != nil {
+			var trash string
+			fmt.Scan(&trash)
+		}
+
+		fmt.Println("Некорректная сумма. Введите число больше 0.")
 	}
 }
 
@@ -57,12 +74,7 @@ func getData() (string, string, float64, error) {
 		targetCurrency = readCurrency(rub, usd)
 	}
 
-	var sum float64
-	fmt.Println("Введите сумму:")
-	fmt.Scan(&sum)
-	if sum <= 0 {
-		return "", "", 0, errors.New("SUM_NOT_CORRECT")
-	}
+	sum := readSum()
 
 	return sourceCurrency, targetCurrency, sum, nil
 }
