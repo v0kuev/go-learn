@@ -20,7 +20,11 @@ func main() {
 			fmt.Print(err)
 			continue
 		}
-		total := converter(sum, sourceCurrency, targetCurrency)
+		total, err := converter(sum, sourceCurrency, targetCurrency)
+		if err != nil {
+			fmt.Print(err)
+			continue
+		}
 
 		fmt.Print(total)
 		break
@@ -81,30 +85,16 @@ func getData() (string, string, float64, error) {
 	return sourceCurrency, targetCurrency, sum, nil
 }
 
-func converter(sum float64, currSource string, currTarget string) float64 {
-	currency := CurrencyMap{"UsdToRub": 83, "UsdToEur": 0.93, "EurToRub": 89.14}
-	var total float64
+func converter(sum float64, currSource string, currTarget string) (float64, error) {
+	currency := CurrencyMap{"USD": 1, "EUR": 0.93, "RUB": 83}
 
-	switch currSource {
-	case rub:
-		if currTarget == usd {
-			total = sum / currency["UsdToRub"]
-		} else {
-			total = sum / currency["EurToRub"]
-		}
-	case usd:
-		if currTarget == rub {
-			total = sum * currency["UsdToRub"]
-		} else {
-			total = sum * currency["UsdToEur"]
-		}
-	case eur:
-		if currTarget == rub {
-			total = sum * currency["EurToRub"]
-		} else {
-			total = sum / currency["UsdToEur"]
-		}
+	sourceRate, okSource := currency[currSource]
+	targetRate, okTarget := currency[currTarget]
+
+	if !okSource || !okTarget || sourceRate == 0 {
+		return 0, fmt.Errorf("неподдерживаемая валюта")
 	}
 
-	return total
+	total := sum * (targetRate / sourceRate)
+	return total, nil
 }
