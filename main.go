@@ -1,0 +1,78 @@
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"math"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	reader := bufio.NewReader(os.Stdin)
+
+	operation := readOperation(reader)
+	numbers := readNumbers(reader)
+	switch operation {
+	case "SUM":
+		fmt.Printf("Сумма: %.2f\n", operationSum(numbers))
+	case "AVG":
+		fmt.Printf("Среднее: %.2f\n", operationAvg(numbers))
+	case "MED":
+		fmt.Printf("Медиана: %.2f\n", operationMed(numbers))
+	}
+}
+
+func readOperation(reader *bufio.Reader) string {
+	for {
+		fmt.Print("Выберите операцию (AVG/SUM/MED): ")
+		op, _ := reader.ReadString('\n')
+		op = strings.ToUpper(strings.TrimSpace(op))
+		if op == "AVG" || op == "SUM" || op == "MED" {
+			return op
+		}
+		fmt.Println("Неверная операция. Попробуйте еще раз.")
+	}
+}
+
+func readNumbers(reader *bufio.Reader) []float64 {
+	fmt.Print("Введите числа через запятую:")
+
+	getString, _ := reader.ReadString('\n')
+	parts := strings.Split(getString, ",")
+	numbers := make([]float64, 0, len(parts))
+	for _, val := range parts {
+		num, _ := strconv.ParseFloat(strings.TrimSpace(val), 64)
+		numbers = append(numbers, num)
+	}
+
+	return numbers
+}
+
+func operationSum(nums []float64) float64 {
+	var total float64
+	for _, val := range nums {
+		total += val
+	}
+	return total
+}
+
+func operationAvg(nums []float64) float64 {
+	var avg float64
+
+	for _, val := range nums {
+		avg += val
+	}
+	avg = avg / float64(len(nums))
+
+	return avg
+}
+
+func operationMed(nums []float64) float64 {
+	slices.Sort(nums[:])
+	med := int(math.Round(float64(len(nums) / 2)))
+
+	return nums[med]
+}
