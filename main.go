@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 )
 
@@ -11,6 +10,8 @@ const (
 	eur = "EUR"
 )
 
+type CurrencyMap = map[string]float64
+
 func main() {
 	fmt.Println("__Конвертер валюты__")
 	for {
@@ -19,84 +20,81 @@ func main() {
 			fmt.Print(err)
 			continue
 		}
-		total := converter(sum, sourceCurrency, targetCurrency)
+		total, err := converter(sum, sourceCurrency, targetCurrency)
+		if err != nil {
+			fmt.Print(err)
+			continue
+		}
 
 		fmt.Print(total)
 		break
 	}
 }
 
-func getData() (string, string, float64, error) {
-	var sourceCurrency, targetCurrency string
-	var sum float64
+func readCurrency(allowed ...string) string {
+	var input string
+	for {
+		fmt.Print("Введите валюту (", allowed, "): ")
+		fmt.Scan(&input)
 
-	fmt.Printf("Введите исходную валюту: (%s, %s, %s)\n", rub, usd, eur)
-	fmt.Scan(&sourceCurrency)
+		for _, item := range allowed {
+			if input == item {
+				return input
+			}
+		}
+
+		fmt.Println("Неверная валюта, попробуйте ещё раз.")
+	}
+}
+
+func readSum() float64 {
+	var sum float64
+	for {
+		fmt.Println("Введите сумму:")
+		_, err := fmt.Scan(&sum)
+
+		if err == nil && sum > 0 {
+			return sum
+		}
+		if err != nil {
+			var trash string
+			fmt.Scan(&trash)
+		}
+
+		fmt.Println("Некорректная сумма. Введите число больше 0.")
+	}
+}
+
+func getData() (string, string, float64, error) {
+	fmt.Println("Исходная валюта:")
+	sourceCurrency := readCurrency(rub, usd, eur)
+
+	fmt.Println("Целевая валюта:")
+	var targetCurrency string
 	switch sourceCurrency {
 	case rub:
-		fmt.Printf("Введите целевую валюту: (%s, %s)\n", usd, eur)
-		fmt.Scan(&targetCurrency)
-		switch targetCurrency {
-		case usd, eur:
-		default:
-			return "", "", 0, errors.New("CURRENCY_NOT_CORRECT")
-		}
+		targetCurrency = readCurrency(usd, eur)
 	case usd:
-		fmt.Printf("Введите целевую валюту: (%s, %s)\n", rub, eur)
-		switch targetCurrency {
-		case rub, eur:
-		default:
-			return "", "", 0, errors.New("CURRENCY_NOT_CORRECT")
-		}
-
+		targetCurrency = readCurrency(rub, eur)
 	case eur:
-		fmt.Printf("Введите целевую валюту: (%s, %s)\n", rub, usd)
-		switch targetCurrency {
-		case usd, rub:
-		default:
-			return "", "", 0, errors.New("CURRENCY_NOT_CORRECT")
-		}
-	default:
-		return "", "", 0, errors.New("CURRENCY_NOT_CORRECT")
+		targetCurrency = readCurrency(rub, usd)
 	}
 
-	fmt.Println("Введите сумму:")
-	fmt.Scan(&sum)
-	if sum <= 0 {
-		return "", "", 0, errors.New("SUM_NOT_CORRECT")
-	}
+	sum := readSum()
 
 	return sourceCurrency, targetCurrency, sum, nil
 }
 
-func converter(sum float64, currSource string, currTarget string) float64 {
-	const (
-		UsdToRub = 83
-		UsdToEur = 0.93
-		EurToRub = UsdToRub / UsdToEur
-	)
-	var total float64
+func converter(sum float64, currSource string, currTarget string) (float64, error) {
+	currency := CurrencyMap{"USD": 1, "EUR": 0.93, "RUB": 83}
 
-	switch currSource {
-	case rub:
-		if currTarget == usd {
-			total = sum / UsdToRub
-		} else {
-			total = sum / EurToRub
-		}
-	case usd:
-		if currTarget == rub {
-			total = sum * UsdToRub
-		} else {
-			total = sum * UsdToEur
-		}
-	case eur:
-		if currTarget == rub {
-			total = sum * EurToRub
-		} else {
-			total = sum / UsdToEur
-		}
+	sourceRate, okSource := currency[currSource]
+	targetRate, okTarget := currency[currTarget]
+
+	if !okSource || !okTarget || sourceRate == 0 {
+		return 0, fmt.Errorf("неподдерживаемая валюта")
 	}
 
-	return total
+	total := sum * (targetRate / sourceRate)
+	return total, nil
 }
