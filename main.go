@@ -37,17 +37,29 @@ func readOperation(reader *bufio.Reader) string {
 }
 
 func readNumbers(reader *bufio.Reader) []float64 {
-	fmt.Print("Введите числа через запятую:")
+	for {
+		fmt.Print("Введите числа через запятую: ")
 
-	getString, _ := reader.ReadString('\n')
-	parts := strings.Split(getString, ",")
-	numbers := make([]float64, 0, len(parts))
-	for _, val := range parts {
-		num, _ := strconv.ParseFloat(strings.TrimSpace(val), 64)
-		numbers = append(numbers, num)
+		getString, _ := reader.ReadString('\n')
+		parts := strings.Split(getString, ",")
+		numbers := make([]float64, 0, len(parts))
+		isValid := true
+
+		for _, val := range parts {
+			num, err := strconv.ParseFloat(strings.TrimSpace(val), 64)
+			if err != nil {
+				fmt.Printf("Некорректное число: %q\n", val)
+				isValid = false
+				break
+			}
+
+			numbers = append(numbers, num)
+		}
+
+		if isValid {
+			return numbers
+		}
 	}
-
-	return numbers
 }
 
 func operationSum(nums []float64) float64 {
