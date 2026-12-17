@@ -3,7 +3,6 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"math"
 	"os"
 	"slices"
 	"strconv"
@@ -71,8 +70,14 @@ func operationAvg(nums []float64) float64 {
 }
 
 func operationMed(nums []float64) float64 {
-	slices.Sort(nums[:])
-	med := int(math.Round(float64(len(nums) / 2)))
+	slices.Sort(nums)
 
-	return nums[med]
+	n := len(nums)
+	mid := n / 2
+
+	if n%2 == 0 {
+		return (nums[mid-1] + nums[mid]) / 2
+	}
+
+	return nums[mid]
 }
