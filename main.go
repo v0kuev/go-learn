@@ -10,6 +10,8 @@ const (
 	eur = "EUR"
 )
 
+type CurrencyMap = map[string]float64
+
 func main() {
 	fmt.Println("__Конвертер валюты__")
 	for {
@@ -80,31 +82,27 @@ func getData() (string, string, float64, error) {
 }
 
 func converter(sum float64, currSource string, currTarget string) float64 {
-	const (
-		UsdToRub = 83
-		UsdToEur = 0.93
-		EurToRub = UsdToRub / UsdToEur
-	)
+	currency := CurrencyMap{"UsdToRub": 83, "UsdToEur": 0.93, "EurToRub": 89.14}
 	var total float64
 
 	switch currSource {
 	case rub:
 		if currTarget == usd {
-			total = sum / UsdToRub
+			total = sum / currency["UsdToRub"]
 		} else {
-			total = sum / EurToRub
+			total = sum / currency["EurToRub"]
 		}
 	case usd:
 		if currTarget == rub {
-			total = sum * UsdToRub
+			total = sum * currency["UsdToRub"]
 		} else {
-			total = sum * UsdToEur
+			total = sum * currency["UsdToEur"]
 		}
 	case eur:
 		if currTarget == rub {
-			total = sum * EurToRub
+			total = sum * currency["EurToRub"]
 		} else {
-			total = sum / UsdToEur
+			total = sum / currency["UsdToEur"]
 		}
 	}
 
