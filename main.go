@@ -14,13 +14,14 @@ type CurrencyMap = map[string]float64
 
 func main() {
 	fmt.Println("__Конвертер валюты__")
+	currency := CurrencyMap{"USD": 1, "EUR": 0.93, "RUB": 83}
 	for {
 		sourceCurrency, targetCurrency, sum, err := getData()
 		if err != nil {
 			fmt.Print(err)
 			continue
 		}
-		total, err := converter(sum, sourceCurrency, targetCurrency)
+		total, err := converter(sum, sourceCurrency, targetCurrency, &currency)
 		if err != nil {
 			fmt.Print(err)
 			continue
@@ -85,11 +86,9 @@ func getData() (string, string, float64, error) {
 	return sourceCurrency, targetCurrency, sum, nil
 }
 
-func converter(sum float64, currSource string, currTarget string) (float64, error) {
-	currency := CurrencyMap{"USD": 1, "EUR": 0.93, "RUB": 83}
-
-	sourceRate, okSource := currency[currSource]
-	targetRate, okTarget := currency[currTarget]
+func converter(sum float64, currSource, currTarget string, currency *CurrencyMap) (float64, error) {
+	sourceRate, okSource := (*currency)[currSource]
+	targetRate, okTarget := (*currency)[currTarget]
 
 	if !okSource || !okTarget || sourceRate == 0 {
 		return 0, fmt.Errorf("неподдерживаемая валюта")
